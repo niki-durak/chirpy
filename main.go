@@ -1,17 +1,40 @@
 package main
 
-import(
+import (
 	"fmt"
+	"os"
 	"net/http"
 	"sync/atomic"
+	"database/sql"
+	"github.com/niki-durak/chirpy/internal/database"
+
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
 )
 
 type apiConfig struct {
 	fileserverHits atomic.Int32
+	db             *database.Queries
+	platform        string
 }
 
-func main()  {
+func main() {
 	var apiCfg apiConfig
+
+	godotenv.Load()
+	dbURL := os.Getenv("DB_URL")
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil{
+		fmt.Println(err)
+	}
+	dbQueries := database.New(db)
+	platform := os.Getenv("PLATFORM")
+	apiCfg = apiConfig{
+		db: dbQueries,
+		platform: platform,
+	}
+
+
 	serveMux := http.NewServeMux()
 	serveMux.Handle("/app/", http.StripPrefix("/app", apiCfg.middlewareMetricsInc(http.FileServer(http.Dir(".")))))
 	serveMux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, req *http.Request) {
@@ -21,12 +44,14 @@ func main()  {
 	})
 	serveMux.HandleFunc("GET /admin/metrics", apiCfg.handleMetrics)
 	serveMux.HandleFunc("POST /admin/reset", apiCfg.handleReset)
+	serveMux.HandleFunc("POST /api/validate_chirp", handleValidate)
+	serveMux.HandleFunc("POST /api/users", apiCfg.handleCreateUser)
 	server := http.Server{
 		Handler: serveMux,
-		Addr: ":8080",
+		Addr:    ":8080",
 	}
-	err := server.ListenAndServe()
-	if err != nil{
+	err = server.ListenAndServe()
+	if err != nil {
 		fmt.Println(err)
 	}
 }
