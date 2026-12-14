@@ -43,9 +43,11 @@ func main() {
 		w.Write([]byte("OK"))
 	})
 	serveMux.HandleFunc("GET /admin/metrics", apiCfg.handleMetrics)
+	serveMux.HandleFunc("GET /api/chirps", apiCfg.handleGetChirps)
+	serveMux.HandleFunc("GET /api/chirps/{chirpID}", apiCfg.handleGetChirp)
 	serveMux.HandleFunc("POST /admin/reset", apiCfg.handleReset)
-	serveMux.HandleFunc("POST /api/validate_chirp", handleValidate)
 	serveMux.HandleFunc("POST /api/users", apiCfg.handleCreateUser)
+	serveMux.HandleFunc("POST /api/chirps", apiCfg.handleCreateChirp)
 	server := http.Server{
 		Handler: serveMux,
 		Addr:    ":8080",
