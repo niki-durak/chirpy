@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/niki-durak/chirpy/internal/database"
+	"github.com/niki-durak/chirpy/internal/auth"
 )
 
 func (apiCfg apiConfig) handleCreateChirp(w http.ResponseWriter, r *http.Request){
@@ -26,12 +27,25 @@ func (apiCfg apiConfig) handleCreateChirp(w http.ResponseWriter, r *http.Request
 	if len(chirpReq.Body) <= 140 {
 		chirpReq.Body = replaceBadWords(chirpReq.Body)
 		now := time.Now()
+		
+		token, err := auth.GetBearerToken(r.Header)
+		if err != nil{
+			log.Println(err)
+			w.WriteHeader(401)
+			return
+		}
+		id, err := auth.ValidateJWT(token, apiCfg.secret)
+		if err != nil{
+			log.Println(err)
+			w.WriteHeader(401)
+			return
+		}
 		chirpParams := database.CreateChirpParams{
 			ID: uuid.New(),
 			CreatedAt: now,
 			UpdatedAt: now,
 			Body:	   chirpReq.Body,
-			UserID:   chirpReq.UserID,
+			UserID:   id,
 		}
 		chirp, err := apiCfg.db.CreateChirp(r.Context(), chirpParams)
 		if err != nil{
@@ -52,6 +66,7 @@ func (apiCfg apiConfig) handleCreateChirp(w http.ResponseWriter, r *http.Request
 		cRes.UpdatedAt = chirp.UpdatedAt
 		cRes.Body = chirp.Body
 		cRes.UserID = chirp.UserID
+		
 		data, err := json.Marshal(cRes)
 		if err != nil {
 			log.Println(err)

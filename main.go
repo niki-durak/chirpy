@@ -16,6 +16,7 @@ type apiConfig struct {
 	fileserverHits atomic.Int32
 	db             *database.Queries
 	platform        string
+	secret          string
 }
 
 func main() {
@@ -29,10 +30,14 @@ func main() {
 	}
 	dbQueries := database.New(db)
 	platform := os.Getenv("PLATFORM")
+	secret := os.Getenv("SECRET")
 	apiCfg = apiConfig{
 		db: dbQueries,
 		platform: platform,
+		secret: secret,
 	}
+	
+
 
 
 	serveMux := http.NewServeMux()
@@ -48,6 +53,10 @@ func main() {
 	serveMux.HandleFunc("POST /admin/reset", apiCfg.handleReset)
 	serveMux.HandleFunc("POST /api/users", apiCfg.handleCreateUser)
 	serveMux.HandleFunc("POST /api/chirps", apiCfg.handleCreateChirp)
+	serveMux.HandleFunc("POST /api/login", apiCfg.handleLogin)
+	serveMux.HandleFunc("POST /api/refresh", apiCfg.handleRefresh)
+	serveMux.HandleFunc("POST /api/revoke", apiCfg.handleRevoke)
+
 	server := http.Server{
 		Handler: serveMux,
 		Addr:    ":8080",
