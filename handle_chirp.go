@@ -171,3 +171,42 @@ func (apiCfg apiConfig) handleGetChirp(w http.ResponseWriter, r *http.Request){
 	w.WriteHeader(200)
 	w.Write(data)
 }
+
+func (apiCfg apiConfig) handleDeleteChirp(w http.ResponseWriter, r *http.Request){
+	chirpIDString := r.PathValue("chirpID")
+	chirpID, err := uuid.Parse(chirpIDString)
+	if err != nil{
+		log.Println(err)
+		w.WriteHeader(404)
+		return
+	}
+	chirp, err := apiCfg.db.GetChirp(r.Context(), chirpID)
+	if err != nil{
+		log.Println(err)
+		w.WriteHeader(404)
+		return
+	}
+
+	token, err := auth.GetBearerToken(r.Header)
+	if err != nil{
+		w.WriteHeader(401)
+		return
+	}
+	userID, err := auth.ValidateJWT(token, apiCfg.secret)
+	if err != nil{
+		w.WriteHeader(401)
+		return
+	}
+
+	if chirp.UserID != userID{
+		w.WriteHeader(403)
+		return
+	}
+
+	err = apiCfg.db.DeleteChirp(r.Context(), chirpID)
+	if err != nil{
+		w.WriteHeader(404)
+		return
+	}
+	w.WriteHeader(204)
+}
