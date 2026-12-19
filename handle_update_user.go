@@ -53,6 +53,7 @@ func (apiCfg apiConfig) handleUpdateUser(w http.ResponseWriter, r *http.Request)
 		CreatedAt time.Time `json:"created_at"`
 		UpdatedAt time.Time `json:"updated_at"`
 		Email     string    `json:"email"`
+		IsChirpyRed bool    `json:"is_chirpy_red"`
 	}
 	res := Response{
 		ID: user.ID,

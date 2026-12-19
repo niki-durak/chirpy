@@ -49,6 +49,7 @@ func (apiCfg apiConfig) handleCreateUser(w http.ResponseWriter, r *http.Request)
 		CreatedAt time.Time `json:"created_at"`
 		UpdatedAt time.Time `json:"updated_at"`
 		Email     string    `json:"email"`
+		IsChirpyRed bool    `json:"is_chirpy_red"`
 	}
 	var uRes userResponse
 	uRes.ID = user.ID
@@ -116,6 +117,7 @@ func (apiCfg apiConfig) handleLogin(w http.ResponseWriter, r *http.Request) {
 		Email     string    `json:"email"`
 		Token     string    `json:"token"`
 		RefreshToken string `json:"refresh_token"`
+		IsChirpyRed bool    `json:"is_chirpy_red"`
 	}
 		expiresIn := time.Hour
 		token, err := auth.MakeJWT(user.ID, apiCfg.secret, expiresIn)
@@ -143,6 +145,7 @@ func (apiCfg apiConfig) handleLogin(w http.ResponseWriter, r *http.Request) {
 		uRes.Email = user.Email
 		uRes.Token = token
 		uRes.RefreshToken = refreshToken
+		uRes.IsChirpyRed = true
 
 
 

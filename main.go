@@ -17,6 +17,7 @@ type apiConfig struct {
 	db             *database.Queries
 	platform        string
 	secret          string
+	polka           string
 }
 
 func main() {
@@ -31,11 +32,15 @@ func main() {
 	dbQueries := database.New(db)
 	platform := os.Getenv("PLATFORM")
 	secret := os.Getenv("SECRET")
+	polkaKey := os.Getenv("POLKA_KEY")
 	apiCfg = apiConfig{
 		db: dbQueries,
 		platform: platform,
 		secret: secret,
+		polka: polkaKey,
 	}
+	
+
 	
 
 
@@ -56,6 +61,7 @@ func main() {
 	serveMux.HandleFunc("POST /api/login", apiCfg.handleLogin)
 	serveMux.HandleFunc("POST /api/refresh", apiCfg.handleRefresh)
 	serveMux.HandleFunc("POST /api/revoke", apiCfg.handleRevoke)
+	serveMux.HandleFunc("POST /api/polka/webhooks", apiCfg.handleChirpyRed)
 	serveMux.HandleFunc("PUT /api/users", apiCfg.handleUpdateUser)
 	serveMux.HandleFunc("DELETE /api/chirps/{chirpID}", apiCfg.handleDeleteChirp)
 

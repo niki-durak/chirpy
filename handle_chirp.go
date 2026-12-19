@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"encoding/json"
 	"time"
-
+	"errors"
+	
+	"database/sql"
 	"github.com/google/uuid"
 	"github.com/niki-durak/chirpy/internal/database"
 	"github.com/niki-durak/chirpy/internal/auth"
@@ -95,8 +97,6 @@ func (apiCfg apiConfig) handleCreateChirp(w http.ResponseWriter, r *http.Request
 	}
 	
 }
-
-
 
 func (apiCfg apiConfig) handleGetChirps(w http.ResponseWriter, r *http.Request){
 	chirps, err := apiCfg.db.GetChirps(r.Context())
@@ -206,6 +206,47 @@ func (apiCfg apiConfig) handleDeleteChirp(w http.ResponseWriter, r *http.Request
 	err = apiCfg.db.DeleteChirp(r.Context(), chirpID)
 	if err != nil{
 		w.WriteHeader(404)
+		return
+	}
+	w.WriteHeader(204)
+}
+
+func (apiCfg apiConfig) handleChirpyRed(w http.ResponseWriter, r *http.Request){
+	apiKey, err := auth.GetAPIKey(r.Header)
+	if err != nil{
+		w.WriteHeader(401)
+		return
+	}
+	if apiKey != apiCfg.polka{
+		log.Println("wrong apikey")
+		w.WriteHeader(401)
+		return
+	}
+	type Request struct{
+		Event string `json:"event"`
+		Data struct{
+			UserID uuid.UUID `json:"user_id"`
+		} `json:"data"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	req := Request{}
+	err = decoder.Decode(&req)
+	if err != nil{
+		log.Println(err)
+		w.WriteHeader(500)
+		return
+	}
+	if req.Event != "user.upgraded"{
+		w.WriteHeader(204)
+		return
+	}
+	_, err = apiCfg.db.UpdateIsChirpyRed(r.Context(), req.Data.UserID)
+	if err != nil{
+		if errors.Is(err, sql.ErrNoRows){
+			w.WriteHeader(404)
+			return
+		}
+		w.WriteHeader(500)
 		return
 	}
 	w.WriteHeader(204)
