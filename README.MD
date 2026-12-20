@@ -40,22 +40,21 @@ The project focuses on backend development concepts, including HTTP routing, dat
 
 Clone the repository:
 
-\`\`\`bash
+```bash
 git clone https://github.com/niki-durak/chirpy.git
 cd chirpy
-\`\`\`
+```
 
 ### Environment Variables
 
 Create a `.env` file in the project root:
 
-\`\`\`env
+```env
 DB_URL=postgres://username:password@localhost:5432/chirpy?sslmode=disable
 PLATFORM=dev
 SECRET=your-jwt-secret
 POLKA_KEY=your-polka-api-key
-\`\`\`
-
+```
 | Variable | Description |
 | --- | --- |
 | `DB_URL` | PostgreSQL connection string |
@@ -67,33 +66,33 @@ POLKA_KEY=your-polka-api-key
 
 Create a PostgreSQL database and run the migrations:
 
-\`\`\`bash
+```bash
 goose -dir sql/schema postgres "$DB_URL" up
-\`\`\`
+```
 
 ### Run the Application
 
-\`\`\`bash
+```bash
 go run .
-\`\`\`
+```
 
 The server starts on:
 
-\`\`\`
+```
 http://localhost:8080
-\`\`\`
+```
 
 Check the server health:
 
-\`\`\`bash
+```bash
 curl http://localhost:8080/api/healthz
-\`\`\`
+```
 
 Expected response:
 
-\`\`\`
+```
 OK
-\`\`\`
+```
 
 ## API Endpoints
 
@@ -136,9 +135,9 @@ Protected endpoints use Bearer token authentication.
 
 Include the access token in the `Authorization` header:
 
-\`\`\`http
+```http
 Authorization: Bearer <access_token>
-\`\`\`
+```
 
 The authentication system uses two types of tokens:
 
@@ -153,7 +152,7 @@ Passwords are hashed using Argon2id before being stored in the database.
 
 ### Register a User
 
-\`\`\`http
+```http
 POST /api/users
 Content-Type: application/json
 
@@ -161,11 +160,11 @@ Content-Type: application/json
     "email": "user@example.com",
     "password": "password123"
 }
-\`\`\`
+```
 
 ### Log In
 
-\`\`\`http
+```http
 POST /api/login
 Content-Type: application/json
 
@@ -173,11 +172,11 @@ Content-Type: application/json
     "email": "user@example.com",
     "password": "password123"
 }
-\`\`\`
+```
 
 ### Create a Chirp
 
-\`\`\`http
+```http
 POST /api/chirps
 Authorization: Bearer <access_token>
 Content-Type: application/json
@@ -185,7 +184,7 @@ Content-Type: application/json
 {
     "body": "Hello, Chirpy!"
 }
-\`\`\`
+```
 
 Chirps cannot exceed 140 characters.
 
@@ -193,16 +192,16 @@ The application also filters specific inappropriate words (`kerfuffle`, `sharber
 
 ### Delete a Chirp
 
-\`\`\`http
+```http
 DELETE /api/chirps/{chirpID}
 Authorization: Bearer <access_token>
-\`\`\`
+```
 
 Users can only delete chirps belonging to their own account.
 
 ## Project Structure
 
-\`\`\`text
+```text
 chirpy/
 ├── internal/
 │   ├── auth/              # Authentication and token utilities
@@ -220,15 +219,15 @@ chirpy/
 ├── sqlc.yaml              # SQLC configuration
 ├── test.http              # Example HTTP requests
 └── go.mod                 # Go dependencies
-\`\`\`
+```
 
 ## Testing
 
 Run the test suite with:
 
-\`\`\`bash
+```bash
 go test ./...
-\`\`\`
+```
 
 The repository also includes a `test.http` file containing example HTTP requests for manual API testing.
 
