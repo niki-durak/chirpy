@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"time"
 	"errors"
+	"sort"
 	
 	"database/sql"
 	"github.com/google/uuid"
@@ -99,12 +100,31 @@ func (apiCfg apiConfig) handleCreateChirp(w http.ResponseWriter, r *http.Request
 }
 
 func (apiCfg apiConfig) handleGetChirps(w http.ResponseWriter, r *http.Request){
-	chirps, err := apiCfg.db.GetChirps(r.Context())
+	authorIDString := r.URL.Query().Get("author_id")
+	var chirps []database.Chirp
+	var err error
+	if authorIDString != ""{
+		authorID, err := uuid.Parse(authorIDString)
+		if err != nil{
+			w.WriteHeader(400)
+			return
+		}
+		chirps, err = apiCfg.db.GetChirpsByAuthor(r.Context(), authorID)
+	} else {
+		chirps, err = apiCfg.db.GetChirps(r.Context())
+	}
 	if err != nil{
 		log.Println(err)
 		w.WriteHeader(500)
 		return
 	}
+	order := r.URL.Query().Get("sort")
+	sort.Slice(chirps, func(i, j int) bool {
+		if order == "desc" {
+			return chirps[i].CreatedAt.After(chirps[j].CreatedAt) 
+		} 
+		return chirps[i].CreatedAt.Before(chirps[j].CreatedAt)
+	})
 	type chirpResponse struct {
 		ID        uuid.UUID `json:"id"`
 		CreatedAt time.Time `json:"created_at"`
